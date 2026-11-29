@@ -65,14 +65,14 @@ class CommentCreatedProducerTest {
     }
 
     @Test
-    @DisplayName("sendCommentCreatedEvent sends event to the comment-created topic")
-    void should_sendEvent_when_sendCommentCreatedEventCalled() {
+    @DisplayName("send sends event to the comment-created topic")
+    void should_sendEvent_when_sendCalled() {
         var event = buildEvent();
         var future = new SendResult<String, Object>(null, null);
         when(kafkaTemplate.send(any(String.class), any()))
                 .thenReturn(CompletableFuture.completedFuture(future));
 
-        producer.sendCommentCreatedEvent(KafkaConstants.Topics.COMMENT_CREATED_TOPIC, event);
+        producer.send(KafkaConstants.Topics.COMMENT_CREATED_TOPIC, event);
 
         var topicCaptor = ArgumentCaptor.forClass(String.class);
         var eventCaptor = ArgumentCaptor.forClass(Object.class);
@@ -83,26 +83,26 @@ class CommentCreatedProducerTest {
     }
 
     @Test
-    @DisplayName("sendCommentCreatedEvent sends the correct event payload")
-    void should_sendCorrectEvent_when_sendCommentCreatedEventCalled() {
+    @DisplayName("send sends the correct event payload")
+    void should_sendCorrectEvent_when_sendCalled() {
         var event = buildEvent();
         var future = new SendResult<String, Object>(null, null);
         when(kafkaTemplate.send(eq(KafkaConstants.Topics.COMMENT_CREATED_TOPIC), eq(event)))
                 .thenReturn(CompletableFuture.completedFuture(future));
 
-        producer.sendCommentCreatedEvent(KafkaConstants.Topics.COMMENT_CREATED_TOPIC, event);
+        producer.send(KafkaConstants.Topics.COMMENT_CREATED_TOPIC, event);
 
         verify(kafkaTemplate).send(KafkaConstants.Topics.COMMENT_CREATED_TOPIC, event);
     }
 
     @Test
-    @DisplayName("sendCommentCreatedEvent logs the failure with the topic instead of crashing when the Kafka send fails")
+    @DisplayName("send logs the failure with the topic instead of crashing when the Kafka send fails")
     void should_logFailureWithTopic_when_kafkaSendFails() {
         var event = buildEvent();
         var failedFuture = CompletableFuture.<SendResult<String, Object>>failedFuture(new RuntimeException("broker unavailable"));
         when(kafkaTemplate.send(any(String.class), any())).thenReturn(failedFuture);
 
-        producer.sendCommentCreatedEvent(KafkaConstants.Topics.COMMENT_CREATED_TOPIC, event);
+        producer.send(KafkaConstants.Topics.COMMENT_CREATED_TOPIC, event);
 
         assertThat(logAppender.list)
                 .anySatisfy(loggingEvent -> {

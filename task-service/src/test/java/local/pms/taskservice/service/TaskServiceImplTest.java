@@ -19,6 +19,8 @@ import local.pms.taskservice.external.organization.provider.OrganizationAccessPr
 
 import local.pms.taskservice.external.project.provider.ProjectOrganizationProvider;
 
+import local.pms.taskservice.policy.TaskAccessPolicy;
+
 import local.pms.taskservice.repository.TaskRepository;
 
 import local.pms.taskservice.service.impl.TaskServiceImpl;
@@ -34,6 +36,7 @@ import org.junit.jupiter.api.DisplayName;
 
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import org.mockito.Spy;
 import org.mockito.Mock;
 import org.mockito.InjectMocks;
 
@@ -84,6 +87,9 @@ class TaskServiceImplTest {
 
     @Mock
     private TaskOrganizationResolver taskOrganizationResolver;
+
+    @Spy
+    private TaskAccessPolicy taskAccessPolicy = new TaskAccessPolicy();
 
     @InjectMocks
     private TaskServiceImpl taskService;

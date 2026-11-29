@@ -1,5 +1,6 @@
 package local.pms.aiservice.service.impl;
 
+import local.pms.aiservice.prompt.PromptBuilder;
 import local.pms.aiservice.prompt.ProjectPrompts;
 
 import local.pms.aiservice.service.AiChatService;
@@ -28,7 +29,9 @@ public class ProjectAiServiceImpl implements ProjectAiService {
     @Override
     public String generateProjectDescription(String title) {
         log.info("Generating project description for title='{}'", title);
-        var userPrompt = "Generate a project description for the following title: " + title;
+        var userPrompt = PromptBuilder.create()
+                .line("Generate a project description for the following title: " + title)
+                .build();
         return aiChatService.chat(ProjectPrompts.SYSTEM_PROMPT_PROJECT_DESCRIPTION, userPrompt);
     }
 }

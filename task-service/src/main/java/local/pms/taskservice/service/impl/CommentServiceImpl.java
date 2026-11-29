@@ -22,6 +22,8 @@ import local.pms.taskservice.external.organization.provider.OrganizationAccessPr
 
 import local.pms.taskservice.mapping.CommentMapping;
 
+import local.pms.taskservice.policy.CommentAccessPolicy;
+
 import local.pms.taskservice.repository.TaskRepository;
 import local.pms.taskservice.repository.CommentRepository;
 
@@ -72,6 +74,7 @@ public class CommentServiceImpl implements CommentService {
     private final AiExternalProvider aiExternalProvider;
     private final OrganizationAccessProvider organizationAccessProvider;
     private final TaskOrganizationResolver taskOrganizationResolver;
+    private final CommentAccessPolicy commentAccessPolicy;
 
     /**
      * {@inheritDoc}
@@ -129,7 +132,11 @@ public class CommentServiceImpl implements CommentService {
         verifyTaskAccess(taskId);
         var authorId = extractAuthUserId();
 
-        var comment = resolveCommentForAuthor(commentId, taskId, authorId);
+        var comment = findCommentOrThrow(commentId, taskId);
+        if (!commentAccessPolicy.canEdit(comment, authorId)) {
+            log.error("User {} attempted to edit comment {} on task {} without being its author.", authorId, commentId, taskId);
+            throw new CommentAccessDeniedException("Access denied: you are not the author of comment with ID " + commentId);
+        }
         comment.setContent(dto.content());
         var updated = commentRepository.save(comment);
         log.info("Comment with ID: {} updated by authorId: {}", commentId, authorId);
@@ -143,22 +150,15 @@ public class CommentServiceImpl implements CommentService {
     @Transactional
     public void delete(UUID taskId, UUID commentId) {
         var role = verifyTaskAccess(taskId);
-        var authorId = extractAuthUserId();
+        var callerId = extractAuthUserId();
 
-        if (role.isAtLeast(OrganizationRoleType.ADMIN)) {
-            var comment = commentRepository.findByIdAndTaskId(commentId, taskId)
-                    .orElseThrow(() -> {
-                        log.error("Comment {} not found on task {}.", commentId, taskId);
-                        return new CommentNotFoundException("Comment with ID " + commentId + " not found on task " + taskId);
-                    });
-            commentRepository.deleteById(comment.getId());
-            log.info("Comment with ID: {} on task {} deleted by organization {} authorId: {}", commentId, taskId, role, authorId);
-            return;
+        var comment = findCommentOrThrow(commentId, taskId);
+        if (!commentAccessPolicy.canDelete(comment, callerId, role)) {
+            log.error("User {} with role {} attempted to delete comment {} on task {} without being its author.", callerId, role, commentId, taskId);
+            throw new CommentAccessDeniedException("Access denied: you are not the author of comment with ID " + commentId);
         }
-
-        var comment = resolveCommentForAuthor(commentId, taskId, authorId);
         commentRepository.deleteById(comment.getId());
-        log.info("Comment with ID: {} on task {} deleted by authorId: {}", commentId, taskId, authorId);
+        log.info("Comment with ID: {} on task {} deleted by userId: {} (organization role {})", commentId, taskId, callerId, role);
     }
 
     /**
@@ -169,11 +169,7 @@ public class CommentServiceImpl implements CommentService {
         var task = findTaskOrThrow(taskId);
         organizationAccessProvider.verifyMembership(taskOrganizationResolver.resolve(task));
 
-        var comment = commentRepository.findByIdAndTaskId(commentId, taskId)
-                .orElseThrow(() -> {
-                    log.error("Comment {} not found on task {}.", commentId, taskId);
-                    return new CommentNotFoundException("Comment with ID " + commentId + " not found on task " + taskId);
-                });
+        var comment = findCommentOrThrow(commentId, taskId);
 
         var threadContext = getCommentThreadContext(taskId, commentId);
 
@@ -216,13 +212,11 @@ public class CommentServiceImpl implements CommentService {
         return parent.getParentCommentId() != null ? parent.getParentCommentId() : parent.getId();
     }
 
-    private Comment resolveCommentForAuthor(UUID commentId, UUID taskId, UUID authorId) {
-        return commentRepository.findByIdAndTaskIdAndAuthorId(commentId, taskId, authorId)
+    private Comment findCommentOrThrow(UUID commentId, UUID taskId) {
+        return commentRepository.findByIdAndTaskId(commentId, taskId)
                 .orElseThrow(() -> {
-                    log.error("Comment {} not found on task {} or user {} is not the author.", commentId, taskId, authorId);
-                    return commentRepository.findByIdAndTaskId(commentId, taskId).isPresent()
-                            ? new CommentAccessDeniedException("Access denied: you are not the author of comment with ID " + commentId)
-                            : new CommentNotFoundException("Comment with ID " + commentId + " not found on task " + taskId);
+                    log.error("Comment {} not found on task {}.", commentId, taskId);
+                    return new CommentNotFoundException("Comment with ID " + commentId + " not found on task " + taskId);
                 });
     }
 

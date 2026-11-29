@@ -36,6 +36,6 @@ class TaskCreatedListenerTest {
 
         listener.handleTaskCreatedEvent(event);
 
-        verify(taskCreatedProducer).sendTaskCreatedEvent(KafkaConstants.Topics.TASK_CREATED_TOPIC, event);
+        verify(taskCreatedProducer).send(KafkaConstants.Topics.TASK_CREATED_TOPIC, event);
     }
 }
