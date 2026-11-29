@@ -1,6 +1,7 @@
 package local.pms.aiservice.service.impl;
 
 import local.pms.aiservice.prompt.TaskPrompts;
+import local.pms.aiservice.prompt.PromptBuilder;
 
 import local.pms.aiservice.service.AiChatService;
 import local.pms.aiservice.service.TaskAiService;
@@ -31,7 +32,10 @@ public class TaskAiServiceImpl implements TaskAiService {
     @Override
     public String generateAcceptanceCriteria(String title, String description) {
         log.info("Generating acceptance criteria for task title='{}'", title);
-        var userPrompt = "Task title: " + title + "\nTask description: " + description;
+        var userPrompt = PromptBuilder.create()
+                .field("Task title", title)
+                .field("Task description", description)
+                .build();
         return aiChatService.chat(TaskPrompts.SYSTEM_PROMPT_ACCEPTANCE_CRITERIA, userPrompt);
     }
 
@@ -47,19 +51,13 @@ public class TaskAiServiceImpl implements TaskAiService {
     }
 
     private String buildCommentSuggestionsPrompt(String taskTitle, String taskDescription, String commentContent, List<String> threadContext) {
-        var prompt = new StringBuilder()
-                .append("Task title: ").append(taskTitle).append("\n")
-                .append("Task description: ").append(taskDescription).append("\n");
-        if (threadContext == null || threadContext.isEmpty()) {
-            prompt.append("Thread context: none\n");
-        } else {
-            prompt.append("Thread context (previous comments, most recent first):\n");
-            for (int i = 0; i < threadContext.size(); i++) {
-                prompt.append(i + 1).append(". ").append(threadContext.get(i)).append("\n");
-            }
-        }
-        prompt.append("Comment to reply to: ").append(commentContent);
-        return prompt.toString();
+        return PromptBuilder.create()
+                .field("Task title", taskTitle)
+                .field("Task description", taskDescription)
+                .numberedList("Thread context (previous comments, most recent first):", threadContext,
+                        "Thread context: none")
+                .field("Comment to reply to", commentContent)
+                .build();
     }
 
     /**
