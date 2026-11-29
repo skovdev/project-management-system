@@ -22,7 +22,5 @@ public interface CommentRepository extends JpaRepository<Comment, UUID> {
 
     List<Comment> findAllByParentCommentIdInOrderByCreatedAtAsc(List<UUID> parentCommentIds);
 
-    Optional<Comment> findByIdAndTaskIdAndAuthorId(UUID id, UUID taskId, UUID authorId);
-
     Optional<Comment> findByIdAndTaskId(UUID id, UUID taskId);
 }

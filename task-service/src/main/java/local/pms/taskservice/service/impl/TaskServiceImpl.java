@@ -22,12 +22,12 @@ import local.pms.taskservice.external.project.provider.ProjectOrganizationProvid
 
 import local.pms.taskservice.mapping.TaskMapping;
 
+import local.pms.taskservice.policy.TaskAccessPolicy;
+
 import local.pms.taskservice.repository.TaskRepository;
 
 import local.pms.taskservice.service.TaskService;
 import local.pms.taskservice.service.TokenService;
-
-import local.pms.taskservice.type.OrganizationRoleType;
 
 import lombok.RequiredArgsConstructor;
 
@@ -59,6 +59,7 @@ public class TaskServiceImpl implements TaskService {
     private final OrganizationAccessProvider organizationAccessProvider;
     private final ProjectOrganizationProvider projectOrganizationProvider;
     private final TaskOrganizationResolver taskOrganizationResolver;
+    private final TaskAccessPolicy taskAccessPolicy;
 
     @Override
     @Transactional
@@ -214,9 +215,7 @@ public class TaskServiceImpl implements TaskService {
 
     private void requireEditAccess(Task task, UUID authUserId) {
         var role = organizationAccessProvider.verifyMembership(taskOrganizationResolver.resolve(task));
-        boolean isCreator = task.getUserId().equals(authUserId);
-        boolean isOrgManager = role.isAtLeast(OrganizationRoleType.ADMIN);
-        if (!isCreator && !isOrgManager) {
+        if (!taskAccessPolicy.canModify(task, authUserId, role)) {
             log.error("User {} with role {} attempted a restricted action on task {}.", authUserId, role, task.getId());
             throw new TaskAccessDeniedException("Access denied: you do not have sufficient permissions for task with ID " + task.getId());
         }

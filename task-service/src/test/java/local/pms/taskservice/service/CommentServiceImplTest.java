@@ -23,6 +23,8 @@ import local.pms.taskservice.external.organization.provider.OrganizationAccessPr
 
 import local.pms.taskservice.mapping.CommentMapping;
 
+import local.pms.taskservice.policy.CommentAccessPolicy;
+
 import local.pms.taskservice.repository.CommentRepository;
 import local.pms.taskservice.repository.TaskRepository;
 
@@ -38,6 +40,7 @@ import org.junit.jupiter.api.DisplayName;
 
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import org.mockito.Spy;
 import org.mockito.Mock;
 import org.mockito.InjectMocks;
 
@@ -101,6 +104,9 @@ class CommentServiceImplTest {
 
     @Mock
     private TaskOrganizationResolver taskOrganizationResolver;
+
+    @Spy
+    private CommentAccessPolicy commentAccessPolicy = new CommentAccessPolicy();
 
     @InjectMocks
     private CommentServiceImpl commentService;
@@ -395,7 +401,7 @@ class CommentServiceImplTest {
 
         stubToken(authorId);
         stubTaskAccess(taskId, organizationId);
-        when(commentRepository.findByIdAndTaskIdAndAuthorId(commentId, taskId, authorId)).thenReturn(Optional.of(existing));
+        when(commentRepository.findByIdAndTaskId(commentId, taskId)).thenReturn(Optional.of(existing));
         when(commentRepository.save(existing)).thenReturn(existing);
         when(commentMapping.toDto(existing)).thenReturn(expectedDto);
 
@@ -417,7 +423,6 @@ class CommentServiceImplTest {
 
         stubToken(callerId);
         stubTaskAccess(taskId, organizationId);
-        when(commentRepository.findByIdAndTaskIdAndAuthorId(commentId, taskId, callerId)).thenReturn(Optional.empty());
         when(commentRepository.findByIdAndTaskId(commentId, taskId)).thenReturn(Optional.of(buildComment(commentId, taskId, UUID.randomUUID())));
 
         assertThatThrownBy(() -> commentService.update(taskId, commentId, new CommentRequestDto("text")))
@@ -437,7 +442,6 @@ class CommentServiceImplTest {
 
         stubToken(authorId);
         stubTaskAccess(taskId, organizationId);
-        when(commentRepository.findByIdAndTaskIdAndAuthorId(commentId, taskId, authorId)).thenReturn(Optional.empty());
         when(commentRepository.findByIdAndTaskId(commentId, taskId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> commentService.update(taskId, commentId, new CommentRequestDto("text")))
@@ -487,7 +491,7 @@ class CommentServiceImplTest {
 
         stubToken(authorId);
         stubTaskAccess(taskId, organizationId);
-        when(commentRepository.findByIdAndTaskIdAndAuthorId(commentId, taskId, authorId)).thenReturn(Optional.of(existing));
+        when(commentRepository.findByIdAndTaskId(commentId, taskId)).thenReturn(Optional.of(existing));
 
         commentService.delete(taskId, commentId);
 
@@ -512,7 +516,6 @@ class CommentServiceImplTest {
         commentService.delete(taskId, commentId);
 
         verify(commentRepository).deleteById(commentId);
-        verify(commentRepository, never()).findByIdAndTaskIdAndAuthorId(any(), any(), any());
     }
 
     @Test
@@ -529,7 +532,6 @@ class CommentServiceImplTest {
 
         stubToken(callerId);
         stubTaskAccess(taskId, organizationId);
-        when(commentRepository.findByIdAndTaskIdAndAuthorId(commentId, taskId, callerId)).thenReturn(Optional.empty());
         when(commentRepository.findByIdAndTaskId(commentId, taskId)).thenReturn(Optional.of(buildComment(commentId, taskId, UUID.randomUUID())));
 
         assertThatThrownBy(() -> commentService.delete(taskId, commentId))
@@ -549,7 +551,6 @@ class CommentServiceImplTest {
 
         stubToken(callerId);
         stubTaskAccess(taskId, organizationId);
-        when(commentRepository.findByIdAndTaskIdAndAuthorId(commentId, taskId, callerId)).thenReturn(Optional.empty());
         when(commentRepository.findByIdAndTaskId(commentId, taskId)).thenReturn(Optional.of(buildComment(commentId, taskId, UUID.randomUUID())));
 
         assertThatThrownBy(() -> commentService.delete(taskId, commentId))
@@ -600,7 +601,6 @@ class CommentServiceImplTest {
 
         stubToken(callerId);
         stubTaskAccess(taskId, organizationId);
-        when(commentRepository.findByIdAndTaskIdAndAuthorId(commentId, taskId, callerId)).thenReturn(Optional.empty());
         when(commentRepository.findByIdAndTaskId(commentId, taskId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> commentService.delete(taskId, commentId))
