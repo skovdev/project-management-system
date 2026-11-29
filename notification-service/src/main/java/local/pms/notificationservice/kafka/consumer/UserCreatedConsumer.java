@@ -2,13 +2,11 @@ package local.pms.notificationservice.kafka.consumer;
 
 import local.pms.notificationservice.constant.KafkaConstants;
 
-import local.pms.notificationservice.entity.Notification;
+import local.pms.notificationservice.factory.NotificationFactory;
 
 import local.pms.notificationservice.event.UserDetailsCreatedEvent;
 
 import local.pms.notificationservice.service.NotificationService;
-
-import local.pms.notificationservice.type.NotificationTypeType;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +15,6 @@ import org.springframework.kafka.annotation.KafkaListener;
 
 import org.springframework.stereotype.Component;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 
 /**
@@ -30,6 +27,7 @@ import java.time.LocalDateTime;
 public class UserCreatedConsumer {
 
     private final NotificationService notificationService;
+    private final NotificationFactory notificationFactory;
 
     /**
      * Processes a {@link UserDetailsCreatedEvent} and persists a WELCOME notification.
@@ -46,21 +44,9 @@ public class UserCreatedConsumer {
         log.info("Received user-details-creation event. Topic: {} - Datetime: {}",
                 KafkaConstants.Topics.USER_DETAILS_CREATION_TOPIC, LocalDateTime.now());
 
-        var notification = buildWelcomeNotification(event);
+        var notification = notificationFactory.welcome(event);
         notificationService.save(notification);
 
         log.info("WELCOME notification created for authUserId: {}", event.userDetailsDto().authUserId());
-    }
-
-    private Notification buildWelcomeNotification(UserDetailsCreatedEvent event) {
-        var userDto = event.userDetailsDto();
-        var notification = new Notification();
-        notification.setUserId(userDto.authUserId());
-        notification.setType(NotificationTypeType.WELCOME);
-        notification.setTitle("Welcome to PMS!");
-        notification.setMessage("Hi " + userDto.firstName() + ", your account has been created successfully. Start by creating your first project.");
-        notification.setRead(false);
-        notification.setCreatedAt(Instant.now());
-        return notification;
     }
 }
