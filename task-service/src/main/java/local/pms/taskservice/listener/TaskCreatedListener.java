@@ -8,8 +8,7 @@ import local.pms.taskservice.kafka.producer.TaskCreatedProducer;
 
 import lombok.RequiredArgsConstructor;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 
 import org.springframework.stereotype.Component;
 
@@ -21,11 +20,10 @@ import org.springframework.transaction.event.TransactionalEventListener;
  * Using {@link TransactionPhase#AFTER_COMMIT} guarantees that the event is only sent when the
  * database transaction has committed, preventing phantom Kafka messages for rolled-back saves.
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class TaskCreatedListener {
-
-    private static final Logger log = LoggerFactory.getLogger(TaskCreatedListener.class);
 
     private final TaskCreatedProducer taskCreatedProducer;
 
@@ -37,6 +35,6 @@ public class TaskCreatedListener {
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handleTaskCreatedEvent(TaskCreatedEvent event) {
         log.info("Publishing TaskCreatedEvent for taskId: {}", event.taskId());
-        taskCreatedProducer.sendTaskCreatedEvent(KafkaConstants.Topics.TASK_CREATED_TOPIC, event);
+        taskCreatedProducer.send(KafkaConstants.Topics.TASK_CREATED_TOPIC, event);
     }
 }
