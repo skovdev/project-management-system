@@ -2,13 +2,11 @@ package local.pms.notificationservice.kafka.consumer;
 
 import local.pms.notificationservice.constant.KafkaConstants;
 
-import local.pms.notificationservice.entity.Notification;
+import local.pms.notificationservice.factory.NotificationFactory;
 
 import local.pms.notificationservice.event.ProjectCreatedEvent;
 
 import local.pms.notificationservice.service.NotificationService;
-
-import local.pms.notificationservice.type.NotificationTypeType;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -17,7 +15,6 @@ import org.springframework.kafka.annotation.KafkaListener;
 
 import org.springframework.stereotype.Component;
 
-import java.time.Instant;
 import java.time.LocalDateTime;
 
 /**
@@ -30,6 +27,7 @@ import java.time.LocalDateTime;
 public class ProjectCreatedConsumer {
 
     private final NotificationService notificationService;
+    private final NotificationFactory notificationFactory;
 
     /**
      * Processes a {@link ProjectCreatedEvent} and persists a PROJECT_CREATED notification.
@@ -43,20 +41,9 @@ public class ProjectCreatedConsumer {
         log.info("Received project-created event. Topic: {} - Datetime: {}",
                 KafkaConstants.Topics.PROJECT_CREATED_TOPIC, LocalDateTime.now());
 
-        var notification = buildProjectCreatedNotification(event);
+        var notification = notificationFactory.projectCreated(event);
         notificationService.save(notification);
 
         log.info("PROJECT_CREATED notification created for userId: {}", event.userId());
-    }
-
-    private Notification buildProjectCreatedNotification(ProjectCreatedEvent event) {
-        var notification = new Notification();
-        notification.setUserId(event.userId());
-        notification.setType(NotificationTypeType.PROJECT_CREATED);
-        notification.setTitle("Project created");
-        notification.setMessage("Your project \"" + event.title() + "\" has been created successfully.");
-        notification.setRead(false);
-        notification.setCreatedAt(Instant.now());
-        return notification;
     }
 }

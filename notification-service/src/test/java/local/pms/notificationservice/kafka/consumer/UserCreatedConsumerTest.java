@@ -5,6 +5,8 @@ import local.pms.notificationservice.entity.Notification;
 import local.pms.notificationservice.event.UserDetailsCreatedEvent;
 import local.pms.notificationservice.event.UserDetailsDto;
 
+import local.pms.notificationservice.factory.NotificationFactory;
+
 import local.pms.notificationservice.service.NotificationService;
 
 import org.junit.jupiter.api.DisplayName;
@@ -12,9 +14,10 @@ import org.junit.jupiter.api.Test;
 
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
+import org.mockito.Spy;
 import org.mockito.Mock;
+import org.mockito.InjectMocks;
+import org.mockito.ArgumentCaptor;
 
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -31,6 +34,9 @@ class UserCreatedConsumerTest {
 
     @Mock
     private NotificationService notificationService;
+
+    @Spy
+    private NotificationFactory notificationFactory = new NotificationFactory();
 
     @InjectMocks
     private UserCreatedConsumer consumer;
