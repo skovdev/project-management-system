@@ -2,6 +2,7 @@ package local.pms.taskservice.policy;
 
 import local.pms.taskservice.entity.Comment;
 
+import local.pms.taskservice.type.Permission;
 import local.pms.taskservice.type.OrganizationRoleType;
 
 import org.springframework.stereotype.Component;
@@ -37,6 +38,6 @@ public class CommentAccessPolicy {
      * @return {@code true} if the caller may delete the comment
      */
     public boolean canDelete(Comment comment, UUID userId, OrganizationRoleType role) {
-        return canEdit(comment, userId) || role.isAtLeast(OrganizationRoleType.ADMIN);
+        return canEdit(comment, userId) || role.hasPermission(Permission.COMMENT_DELETE_ANY);
     }
 }
