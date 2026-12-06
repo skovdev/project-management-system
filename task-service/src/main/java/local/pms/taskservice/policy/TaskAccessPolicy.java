@@ -2,6 +2,7 @@ package local.pms.taskservice.policy;
 
 import local.pms.taskservice.entity.Task;
 
+import local.pms.taskservice.type.Permission;
 import local.pms.taskservice.type.OrganizationRoleType;
 
 import org.springframework.stereotype.Component;
@@ -25,6 +26,6 @@ public class TaskAccessPolicy {
      * @return {@code true} if the caller may modify the task
      */
     public boolean canModify(Task task, UUID userId, OrganizationRoleType role) {
-        return task.getUserId().equals(userId) || role.isAtLeast(OrganizationRoleType.ADMIN);
+        return task.getUserId().equals(userId) || role.hasPermission(Permission.TASK_MODIFY_ANY);
     }
 }

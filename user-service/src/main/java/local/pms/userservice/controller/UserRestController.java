@@ -81,7 +81,7 @@ public class UserRestController {
         return userService.findById(id);
     }
 
-    @Operation(summary = "Update user", description = "Updates the profile of an existing user. Users may only update their own profile; admins may update any.")
+    @Operation(summary = "Update user", description = "Updates the profile of an existing user. Users may only update their own profile.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "User updated", content = {
                     @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = UserDto.class))
@@ -94,7 +94,7 @@ public class UserRestController {
         return userService.update(id, userDto);
     }
 
-    @Operation(summary = "Delete user by ID", description = "Soft-deletes a user. Users may only delete their own profile; admins may delete any.")
+    @Operation(summary = "Delete user by ID", description = "Soft-deletes a user. Users may only delete their own profile.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "User deleted", content = @Content),
             @ApiResponse(responseCode = "403", description = "Access denied", content = @Content),
@@ -108,7 +108,7 @@ public class UserRestController {
 
     @Operation(
             summary = "Upload user avatar",
-            description = "Uploads a new avatar image (JPEG, PNG, or WebP; max 5 MB) for the given user, replacing any existing one. Users may only upload for their own profile; admins may upload for any.")
+            description = "Uploads a new avatar image (JPEG, PNG, or WebP; max 5 MB) for the given user, replacing any existing one. Users may only upload for their own profile.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Avatar uploaded", content = {
                     @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AvatarUploadResponseDto.class))
@@ -125,7 +125,7 @@ public class UserRestController {
 
     @Operation(
             summary = "Delete user avatar",
-            description = "Deletes the avatar of the given user from S3 and clears the stored URL. Users may only delete their own avatar; admins may delete any.")
+            description = "Deletes the avatar of the given user from S3 and clears the stored URL. Users may only delete their own avatar.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Avatar deleted", content = @Content),
             @ApiResponse(responseCode = "403", description = "Access denied", content = @Content),

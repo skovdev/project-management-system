@@ -17,6 +17,7 @@ import local.pms.organizationservice.repository.OrganizationMemberRepository;
 import local.pms.organizationservice.service.OrganizationService;
 
 import local.pms.organizationservice.type.OrganizationRoleType;
+import local.pms.organizationservice.type.Permission;
 
 import lombok.RequiredArgsConstructor;
 
@@ -83,7 +84,7 @@ public class OrganizationServiceImpl implements OrganizationService {
     public OrganizationDto update(UUID organizationId, OrganizationDto organizationDto) {
         UUID authUserId = organizationAccessGuard.getAuthenticatedUserId();
         var member = organizationAccessGuard.requireMembership(organizationId, authUserId);
-        organizationAccessGuard.requireAtLeast(organizationId, member, OrganizationRoleType.ADMIN);
+        organizationAccessGuard.requirePermission(organizationId, member, Permission.ORGANIZATION_UPDATE);
 
         var organization = findOrganizationOrThrow(organizationId);
         organization.setName(organizationDto.name());
@@ -98,7 +99,7 @@ public class OrganizationServiceImpl implements OrganizationService {
     public void delete(UUID organizationId) {
         UUID authUserId = organizationAccessGuard.getAuthenticatedUserId();
         var member = organizationAccessGuard.requireMembership(organizationId, authUserId);
-        organizationAccessGuard.requireAtLeast(organizationId, member, OrganizationRoleType.OWNER);
+        organizationAccessGuard.requirePermission(organizationId, member, Permission.ORGANIZATION_DELETE);
 
         findOrganizationOrThrow(organizationId);
         // Cascade the member rows synchronously, in the same transaction, so the membership
