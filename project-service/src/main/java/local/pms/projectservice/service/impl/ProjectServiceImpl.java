@@ -25,7 +25,7 @@ import local.pms.projectservice.repository.ProjectRepository;
 import local.pms.projectservice.service.TokenService;
 import local.pms.projectservice.service.ProjectService;
 
-import local.pms.projectservice.type.OrganizationRoleType;
+import local.pms.projectservice.type.Permission;
 
 import lombok.RequiredArgsConstructor;
 
@@ -172,7 +172,7 @@ public class ProjectServiceImpl implements ProjectService {
 
     private void requireCreatorRole(UUID organizationId) {
         var role = organizationAccessProvider.verifyMembership(organizationId);
-        if (!role.isAtLeast(OrganizationRoleType.ADMIN)) {
+        if (!role.hasPermission(Permission.PROJECT_MANAGE)) {
             log.error("Caller with role {} attempted a restricted action on organization {}.", role, organizationId);
             throw new ProjectAccessDeniedException(
                     "Access denied: you do not have sufficient permissions in organization with ID " + organizationId);
