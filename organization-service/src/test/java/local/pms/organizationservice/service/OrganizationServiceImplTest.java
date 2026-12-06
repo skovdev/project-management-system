@@ -17,6 +17,7 @@ import local.pms.organizationservice.service.impl.OrganizationAccessGuard;
 import local.pms.organizationservice.service.impl.OrganizationServiceImpl;
 
 import local.pms.organizationservice.type.OrganizationRoleType;
+import local.pms.organizationservice.type.Permission;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
@@ -163,7 +164,7 @@ class OrganizationServiceImplTest {
         when(organizationAccessGuard.getAuthenticatedUserId()).thenReturn(authUserId);
         when(organizationAccessGuard.requireMembership(organizationId, authUserId)).thenReturn(member);
         doThrow(new OrganizationAccessDeniedException("Access denied"))
-                .when(organizationAccessGuard).requireAtLeast(organizationId, member, OrganizationRoleType.ADMIN);
+                .when(organizationAccessGuard).requirePermission(organizationId, member, Permission.ORGANIZATION_UPDATE);
 
         assertThatThrownBy(() -> organizationService.update(organizationId, buildOrganizationDto(organizationId, null)))
                 .isInstanceOf(OrganizationAccessDeniedException.class);
@@ -217,7 +218,7 @@ class OrganizationServiceImplTest {
         when(organizationAccessGuard.getAuthenticatedUserId()).thenReturn(authUserId);
         when(organizationAccessGuard.requireMembership(organizationId, authUserId)).thenReturn(member);
         doThrow(new OrganizationAccessDeniedException("Access denied"))
-                .when(organizationAccessGuard).requireAtLeast(organizationId, member, OrganizationRoleType.OWNER);
+                .when(organizationAccessGuard).requirePermission(organizationId, member, Permission.ORGANIZATION_DELETE);
 
         assertThatThrownBy(() -> organizationService.delete(organizationId))
                 .isInstanceOf(OrganizationAccessDeniedException.class);

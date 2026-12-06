@@ -12,6 +12,7 @@ import local.pms.organizationservice.repository.OrganizationMemberRepository;
 import local.pms.organizationservice.service.TokenService;
 
 import local.pms.organizationservice.type.OrganizationRoleType;
+import local.pms.organizationservice.type.Permission;
 
 import lombok.RequiredArgsConstructor;
 
@@ -52,6 +53,20 @@ public class OrganizationAccessGuard {
                 });
     }
 
+    public void requirePermission(UUID organizationId, OrganizationMember member, Permission permission) {
+        if (member.getRole().hasPermission(permission)) {
+            return;
+        }
+        log.error("User {} with role {} attempted a restricted action ({}) on organization {}.",
+                member.getUserId(), member.getRole(), permission, organizationId);
+        throw new OrganizationAccessDeniedException(
+                "Access denied: you do not have sufficient permissions in organization with ID " + organizationId);
+    }
+
+    /**
+     * Rank comparison between roles, for rules that depend on another member's role (for example
+     * granting or removing a role). Fixed-level rules must use {@link #requirePermission} instead.
+     */
     public void requireAtLeast(UUID organizationId, OrganizationMember member, OrganizationRoleType minimumRole) {
         if (member.getRole().isAtLeast(minimumRole)) {
             return;
