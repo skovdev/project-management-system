@@ -20,6 +20,7 @@ import local.pms.organizationservice.repository.OrganizationMemberRepository;
 import local.pms.organizationservice.service.OrganizationMemberService;
 
 import local.pms.organizationservice.type.OrganizationRoleType;
+import local.pms.organizationservice.type.Permission;
 
 import lombok.RequiredArgsConstructor;
 
@@ -50,7 +51,7 @@ public class OrganizationMemberServiceImpl implements OrganizationMemberService 
     public OrganizationMemberDto addMember(UUID organizationId, AddMemberRequestDto request) {
         UUID authUserId = organizationAccessGuard.getAuthenticatedUserId();
         var organizationMember = organizationAccessGuard.requireMembership(organizationId, authUserId);
-        organizationAccessGuard.requireAtLeast(organizationId, organizationMember, OrganizationRoleType.ADMIN);
+        organizationAccessGuard.requirePermission(organizationId, organizationMember, Permission.MEMBER_MANAGE);
         // nobody may grant a role higher than their own (an ADMIN must not be able to create OWNERs)
         organizationAccessGuard.requireAtLeast(organizationId, organizationMember, request.role());
 
@@ -86,7 +87,7 @@ public class OrganizationMemberServiceImpl implements OrganizationMemberService 
     public OrganizationMemberDto updateRole(UUID organizationId, UUID memberId, UpdateMemberRoleRequestDto request) {
         UUID authUserId = organizationAccessGuard.getAuthenticatedUserId();
         var callerMember = organizationAccessGuard.requireMembership(organizationId, authUserId);
-        organizationAccessGuard.requireAtLeast(organizationId, callerMember, OrganizationRoleType.OWNER);
+        organizationAccessGuard.requirePermission(organizationId, callerMember, Permission.MEMBER_ROLE_CHANGE);
         organizationRepository.findByIdForUpdate(organizationId);
 
         var targetMember = findMemberOrThrow(organizationId, memberId);
@@ -113,7 +114,7 @@ public class OrganizationMemberServiceImpl implements OrganizationMemberService 
 
         boolean isSelfRemoval = targetMember.getUserId().equals(authUserId);
         if (!isSelfRemoval) {
-            organizationAccessGuard.requireAtLeast(organizationId, callerMember, OrganizationRoleType.ADMIN);
+            organizationAccessGuard.requirePermission(organizationId, callerMember, Permission.MEMBER_MANAGE);
             // an ADMIN must not be able to remove an OWNER
             organizationAccessGuard.requireAtLeast(organizationId, callerMember, targetMember.getRole());
         }

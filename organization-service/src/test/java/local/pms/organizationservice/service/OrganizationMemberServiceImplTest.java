@@ -19,6 +19,7 @@ import local.pms.organizationservice.service.impl.OrganizationAccessGuard;
 import local.pms.organizationservice.service.impl.OrganizationMemberServiceImpl;
 
 import local.pms.organizationservice.type.OrganizationRoleType;
+import local.pms.organizationservice.type.Permission;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.DisplayName;
@@ -128,7 +129,7 @@ class OrganizationMemberServiceImplTest {
         when(organizationAccessGuard.getAuthenticatedUserId()).thenReturn(authUserId);
         when(organizationAccessGuard.requireMembership(organizationId, authUserId)).thenReturn(callerMember);
         doThrow(new OrganizationAccessDeniedException("Access denied"))
-                .when(organizationAccessGuard).requireAtLeast(organizationId, callerMember, OrganizationRoleType.ADMIN);
+                .when(organizationAccessGuard).requirePermission(organizationId, callerMember, Permission.MEMBER_MANAGE);
 
         assertThatThrownBy(() -> organizationMemberService.addMember(organizationId, new AddMemberRequestDto(UUID.randomUUID(), OrganizationRoleType.MEMBER)))
                 .isInstanceOf(OrganizationAccessDeniedException.class);
@@ -224,7 +225,7 @@ class OrganizationMemberServiceImplTest {
         when(organizationAccessGuard.getAuthenticatedUserId()).thenReturn(authUserId);
         when(organizationAccessGuard.requireMembership(organizationId, authUserId)).thenReturn(callerMember);
         doThrow(new OrganizationAccessDeniedException("Access denied"))
-                .when(organizationAccessGuard).requireAtLeast(organizationId, callerMember, OrganizationRoleType.OWNER);
+                .when(organizationAccessGuard).requirePermission(organizationId, callerMember, Permission.MEMBER_ROLE_CHANGE);
 
         assertThatThrownBy(() -> organizationMemberService.updateRole(organizationId, memberId, new UpdateMemberRoleRequestDto(OrganizationRoleType.MEMBER)))
                 .isInstanceOf(OrganizationAccessDeniedException.class);
@@ -309,6 +310,7 @@ class OrganizationMemberServiceImplTest {
 
         verify(organizationMemberRepository).deleteById(memberId);
         verify(organizationAccessGuard, never()).requireAtLeast(any(), any(), any());
+        verify(organizationAccessGuard, never()).requirePermission(any(), any(), any());
     }
 
     @Test
@@ -326,7 +328,7 @@ class OrganizationMemberServiceImplTest {
         when(organizationAccessGuard.requireMembership(organizationId, authUserId)).thenReturn(callerMember);
         when(organizationMemberRepository.findByIdAndOrganizationId(memberId, organizationId)).thenReturn(Optional.of(targetMember));
         doThrow(new OrganizationAccessDeniedException("Access denied"))
-                .when(organizationAccessGuard).requireAtLeast(organizationId, callerMember, OrganizationRoleType.ADMIN);
+                .when(organizationAccessGuard).requirePermission(organizationId, callerMember, Permission.MEMBER_MANAGE);
 
         assertThatThrownBy(() -> organizationMemberService.removeMember(organizationId, memberId))
                 .isInstanceOf(OrganizationAccessDeniedException.class);
@@ -384,7 +386,7 @@ class OrganizationMemberServiceImplTest {
 
         when(organizationAccessGuard.getAuthenticatedUserId()).thenReturn(authUserId);
         when(organizationAccessGuard.requireMembership(organizationId, authUserId)).thenReturn(callerMember);
-        doNothing().when(organizationAccessGuard).requireAtLeast(organizationId, callerMember, OrganizationRoleType.ADMIN);
+        doNothing().when(organizationAccessGuard).requirePermission(organizationId, callerMember, Permission.MEMBER_MANAGE);
         doThrow(new OrganizationAccessDeniedException("Access denied"))
                 .when(organizationAccessGuard).requireAtLeast(organizationId, callerMember, OrganizationRoleType.OWNER);
 
@@ -407,7 +409,7 @@ class OrganizationMemberServiceImplTest {
         when(organizationAccessGuard.getAuthenticatedUserId()).thenReturn(authUserId);
         when(organizationAccessGuard.requireMembership(organizationId, authUserId)).thenReturn(callerMember);
         when(organizationMemberRepository.findByIdAndOrganizationId(memberId, organizationId)).thenReturn(Optional.of(targetMember));
-        doNothing().when(organizationAccessGuard).requireAtLeast(organizationId, callerMember, OrganizationRoleType.ADMIN);
+        doNothing().when(organizationAccessGuard).requirePermission(organizationId, callerMember, Permission.MEMBER_MANAGE);
         doThrow(new OrganizationAccessDeniedException("Access denied"))
                 .when(organizationAccessGuard).requireAtLeast(organizationId, callerMember, OrganizationRoleType.OWNER);
 

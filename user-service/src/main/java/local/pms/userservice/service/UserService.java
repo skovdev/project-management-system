@@ -39,23 +39,23 @@ public interface UserService {
 
     /**
      * Updates the profile fields (firstName, lastName, email) of the given user.
-     * Enforces ownership: only the user themselves or an admin may update.
+     * Enforces ownership: only the user themselves may update.
      *
      * @param id      the user's UUID
      * @param userDto the new field values
      * @return the updated user DTO
      * @throws local.pms.userservice.exception.UserNotFoundException      if no user is found
-     * @throws local.pms.userservice.exception.UserAccessDeniedException  if the caller is not the owner or an admin
+     * @throws local.pms.userservice.exception.UserAccessDeniedException  if the caller is not the owner
      */
     UserDto update(UUID id, UserDto userDto);
 
     /**
      * Soft-deletes the given user.
-     * Enforces ownership: only the user themselves or an admin may delete.
+     * Enforces ownership: only the user themselves may delete.
      *
      * @param id the user's UUID
      * @throws local.pms.userservice.exception.UserNotFoundException      if no user is found
-     * @throws local.pms.userservice.exception.UserAccessDeniedException  if the caller is not the owner or an admin
+     * @throws local.pms.userservice.exception.UserAccessDeniedException  if the caller is not the owner
      */
     void delete(UUID id);
 
@@ -86,24 +86,24 @@ public interface UserService {
 
     /**
      * Uploads a new avatar image for the given user, replacing any existing one.
-     * Enforces ownership: only the user themselves or an admin may upload.
+     * Enforces ownership: only the user themselves may upload.
      *
      * @param id   the user's UUID
      * @param file the avatar image file (jpeg, png, or webp; max 5 MB)
      * @return the response containing the public S3 URL of the uploaded avatar
      * @throws local.pms.userservice.exception.UserNotFoundException     if no user is found
-     * @throws local.pms.userservice.exception.UserAccessDeniedException if the caller is not the owner or an admin
+     * @throws local.pms.userservice.exception.UserAccessDeniedException if the caller is not the owner
      * @throws local.pms.userservice.exception.AvatarUploadException     if the file is invalid or the upload fails
      */
     AvatarUploadResponseDto uploadAvatar(UUID id, MultipartFile file);
 
     /**
      * Deletes the avatar of the given user from S3 and clears the stored URL.
-     * Enforces ownership: only the user themselves or an admin may delete.
+     * Enforces ownership: only the user themselves may delete.
      *
      * @param id the user's UUID
      * @throws local.pms.userservice.exception.UserNotFoundException     if no user is found
-     * @throws local.pms.userservice.exception.UserAccessDeniedException if the caller is not the owner or an admin
+     * @throws local.pms.userservice.exception.UserAccessDeniedException if the caller is not the owner
      * @throws local.pms.userservice.exception.AvatarNotFoundException   if the user has no avatar set
      */
     void deleteAvatar(UUID id);
