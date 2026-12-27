@@ -35,6 +35,10 @@ public class KafkaProducerConfig {
         props.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaServer);
         props.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
         props.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
+        // logical type ids, so consumers in other services (auth-service) map them to their own classes
+        props.put(JsonSerializer.TYPE_MAPPINGS,
+                "userCreated:local.pms.userservice.event.UserDetailsCreatedEvent," +
+                "userDeleted:local.pms.userservice.event.UserDetailsDeletedEvent");
         return props;
     }
 
