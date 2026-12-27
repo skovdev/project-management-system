@@ -24,6 +24,8 @@ import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.ConcurrentMessageListenerContainer;
 
+import org.springframework.kafka.support.serializer.ErrorHandlingDeserializer;
+
 import org.springframework.kafka.support.serializer.JsonDeserializer;
 
 import org.springframework.util.backoff.FixedBackOff;
@@ -42,7 +44,15 @@ public class KafkaConsumerConfig {
         Map<String, Object> props = new HashMap<>();
         props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, kafkaServer);
         props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
+        // A record that cannot be deserialized must reach the error handler (and the DLT) instead of
+        // failing inside poll() and being re-read forever.
+        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
+        props.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, JsonDeserializer.class);
+        props.put(JsonDeserializer.TRUSTED_PACKAGES, "local.pms.authservice.event");
+        // user-service sends the logical ids below (see its KafkaProducerConfig), not its own class names
+        props.put(JsonDeserializer.TYPE_MAPPINGS,
+                "userCreated:local.pms.authservice.event.UserDetailsCreatedEvent," +
+                "userDeleted:local.pms.authservice.event.UserDetailsDeletedEvent");
         return props;
     }
 
