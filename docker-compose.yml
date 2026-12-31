@@ -1,3 +1,7 @@
+x-aws-env: &aws-env
+  PMS_AWS_ACCESS_KEY_ID: ${PMS_AWS_ACCESS_KEY_ID:?PMS_AWS_ACCESS_KEY_ID is not set}
+  PMS_AWS_SECRET_ACCESS_KEY: ${PMS_AWS_SECRET_ACCESS_KEY:?PMS_AWS_SECRET_ACCESS_KEY is not set}
+
 services:
   postgresql:
     image: postgresql-db
@@ -48,6 +52,7 @@ services:
     deploy:
       replicas: 1
     environment:
+      <<: *aws-env
       CONFIG_SERVER_HOST: config-server
       SPRING_PROFILES_ACTIVE: docker
     ports:
@@ -67,6 +72,7 @@ services:
         parallelism: 1
         delay: 10s
     environment:
+      <<: *aws-env
       CONFIG_SERVER_HOST: config-server
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
@@ -98,6 +104,7 @@ services:
         parallelism: 1
         delay: 10s
     environment:
+      <<: *aws-env
       CONFIG_SERVER_HOST: config-server
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
@@ -129,6 +136,7 @@ services:
         parallelism: 1
         delay: 10s
     environment:
+      <<: *aws-env
       CONFIG_SERVER_HOST: config-server
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
@@ -155,6 +163,7 @@ services:
         parallelism: 1
         delay: 10s
     environment:
+      <<: *aws-env
       CONFIG_SERVER_HOST: config-server
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
@@ -186,6 +195,7 @@ services:
         parallelism: 1
         delay: 10s
     environment:
+      <<: *aws-env
       CONFIG_SERVER_HOST: config-server
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
@@ -212,6 +222,7 @@ services:
         parallelism: 1
         delay: 10s
     environment:
+      <<: *aws-env
       CONFIG_SERVER_HOST: config-server
       SPRING_PROFILES_ACTIVE: docker
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
@@ -234,6 +245,7 @@ services:
     deploy:
       replicas: 1
     environment:
+      <<: *aws-env
       CONFIG_SERVER_HOST: config-server
       SPRING_PROFILES_ACTIVE: docker
       JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5009"
