@@ -8,3 +8,6 @@ target/
 
 ### Scripts ###
 /build-all-docker-images.sh
+
+### Secrets ###
+.env
